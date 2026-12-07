@@ -186,7 +186,7 @@ def format_thread(thread: dict, own_address: str) -> str:
         sender = get_headers(message).get("from", "")
 
         role = (
-            "Harbor & Pine support"
+            "Cricket supplier support"
             if own_address.lower() in sender.lower()
             else "Customer"
         )

@@ -57,6 +57,20 @@ class ResolveIssueTests(unittest.TestCase):
         self.assertEqual(resolve_issue(issue), "ask-details")
         self.assertIn("ask-details", CUSTOMER_STEPS)
 
+    def test_missing_pump_asks_for_order_number_when_not_provided(self) -> None:
+        issue = Issue(product="paddle-board", problem="missing-accessory")
+
+        self.assertEqual(resolve_issue(issue), "ask-details")
+
+    def test_missing_pump_with_order_is_handed_to_colleague(self) -> None:
+        issue = Issue(
+            product="paddle-board",
+            problem="missing-accessory",
+            order_number="112-4839201-5528341",
+        )
+
+        self.assertEqual(resolve_issue(issue), "ship-part")
+
 
 if __name__ == "__main__":
     unittest.main()

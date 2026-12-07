@@ -2,12 +2,26 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Section = Literal["paddle-boards", "shelving", "returns-and-warranty", "shipping", "other"]
+Section = Literal[
+    "cricket-bats",
+    "cricket-balls",
+    "batting-equipment",
+    "wicketkeeping-equipment",
+    "cricket-clothing",
+    "cricket-footwear",
+    "cricket-accessories",
+    "cricket-training-equipment",
+    "ground-and-match-equipment",
+    "cricket-kits-and-wholesale",
+    "returns-and-warranty",
+    "shipping",
+    "other",
+]
 
 
 class Classification(BaseModel):
     section: Section
-    language: str = Field(description="Language of the latest customer message, e.g. English")
+    language: str = Field(description="ISO 639-1 code for the latest customer message, e.g. en or es")
     needs_human: bool = Field(description="True when an always-escalate rule applies")
     reason: str = Field(description="One sentence explaining the classification")
     acknowledgement: str = Field(
@@ -45,6 +59,6 @@ class AgentReply(BaseModel):
 class Decision(BaseModel):
     action: Literal["reply", "escalate"]
     section: str
-    reply: str
+    reply: str | None
     reason: str
     proposed_action: str | None = None

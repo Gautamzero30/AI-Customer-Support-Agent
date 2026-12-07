@@ -1,10 +1,10 @@
 # Returns and warranty
 
 ## Returns
-Purchases are fulfilled through Amazon, so customers should open a return from Your Orders within 30 days after delivery. Amazon provides the label and processes the refund. Our team cannot open, expedite, or approve a return or refund; a colleague must handle refund questions.
+No business-specific return, refund, or exchange terms are configured in this static knowledge base. Do not infer a period, eligibility rule, process, or outcome from general cricket equipment information.
 
 ## Warranty
-Paddle boards, seams, and valves have a two-year warranty. Their paddle, pump, fin, and leash have one year of coverage. Shelving panels and hardware have two years of coverage. Warranty protection is for manufacturing defects, not damage from use such as a rock puncture.
+No business-specific warranty terms are configured in this static knowledge base. Do not infer coverage, duration, exclusions, or remedies from general cricket equipment information.
 
 ## Other products
-For other Harbor & Pine items, direct returns through Amazon within 30 days of delivery. Manufacturing defects have a two-year warranty.
+Check the applicable approved policy and the customer's live order or product record. If those details are unavailable, explain that the policy needs confirmation and refer the request to an authorized colleague. Do not promise an approval, refund, replacement, or other resolution.

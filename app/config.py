@@ -1,7 +1,8 @@
 from dotenv import load_dotenv
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings
 
-# Load .env into the environment, so Pydantic AI also finds ANTHROPIC_API_KEY.
+# Load local settings before constructing provider clients.
 load_dotenv()
 
 
@@ -10,8 +11,9 @@ class Settings(BaseSettings):
     google_client_secret: str
     google_refresh_token: str
     database_url: str
-    classifier_model: str = "anthropic:claude-haiku-5-5"
-    agent_model: str = "anthropic:claude-sonnet-5-5"
+    gemini_api_key: SecretStr
+    gemini_classifier_model: str = "gemini-3.5-flash-lite"
+    gemini_agent_model: str = "gemini-3.5-flash-lite"
     poll_interval_seconds: int = 60
     dashboard_username: str = "admin"
     dashboard_password: str = ""

@@ -27,7 +27,12 @@ def handle_message(gmail: Gmail, message_id: str) -> None:
         status, result = process(gmail, message_id)
         gmail.add_label(message_id, PROCESSED_LABEL)
         db.finish_event(event["id"], status, result)
-        logger.info("%s %s %s", message_id, status, result)
+        logger.info(
+            "Message processing completed status=%s action=%s category=%s",
+            status,
+            result.get("action", "n/a"),
+            result.get("section", "n/a"),
+        )
     except Exception as error:
         db.fail_event(event["id"], str(error))
         if event["attempts"] >= MAX_ATTEMPTS:
@@ -54,8 +59,9 @@ def process(gmail: Gmail, message_id: str) -> tuple[str, dict]:
 
     decision = decide(format_thread(thread, gmail.address), has_attachments(message))
 
-    sent = gmail.send_reply(message, decision.reply)
-    db.save_message(ticket_id, sent["id"], "out", gmail.address, decision.reply)
+    if decision.reply is not None:
+        sent = gmail.send_reply(message, decision.reply)
+        db.save_message(ticket_id, sent["id"], "out", gmail.address, decision.reply)
     if decision.action == "escalate":
         gmail.add_label(message_id, ESCALATED_LABEL)
         db.update_ticket(ticket_id, "escalated", decision.section, decision.proposed_action)

@@ -20,24 +20,25 @@ MAX_ATTEMPTS = 3
 
 def handle_message(gmail: Gmail, message_id: str) -> None:
     event = db.start_event(message_id)
-    if event is None:
-        gmail.add_label(message_id, PROCESSED_LABEL)
+    if not event["claimed"]:
+        if event["status"] in {"processed", "skipped"}:
+            gmail.add_label(message_id, PROCESSED_LABEL)
         return
     try:
         status, result = process(gmail, message_id)
-        gmail.add_label(message_id, PROCESSED_LABEL)
         db.finish_event(event["id"], status, result)
-        logger.info(
-            "Message processing completed status=%s action=%s category=%s",
-            status,
-            result.get("action", "n/a"),
-            result.get("section", "n/a"),
-        )
     except Exception as error:
         db.fail_event(event["id"], str(error))
         if event["attempts"] >= MAX_ATTEMPTS:
             gmail.add_label(message_id, PROCESSED_LABEL)
         raise
+    gmail.add_label(message_id, PROCESSED_LABEL)
+    logger.info(
+        "Message processing completed status=%s action=%s category=%s",
+        status,
+        result.get("action", "n/a"),
+        result.get("section", "n/a"),
+    )
 
 
 def process(gmail: Gmail, message_id: str) -> tuple[str, dict]:

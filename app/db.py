@@ -11,19 +11,29 @@ def connect() -> psycopg.Connection:
     return psycopg.connect(settings.database_url, autocommit=True, row_factory=dict_row)
 
 
-def start_event(gmail_message_id: str) -> dict | None:
-    """Claim a message. Returns None when it is already handled or in progress."""
+def start_event(gmail_message_id: str) -> dict:
+    """Claim a message or report the status of an existing event."""
     with connect() as conn:
-        return conn.execute(
+        event = conn.execute(
             """
             insert into events (gmail_message_id) values (%s)
             on conflict (gmail_message_id) do update
               set attempts = events.attempts + 1, status = 'processing', error = null
               where events.status = 'failed'
-            returning id, attempts
+            returning id, attempts, status
             """,
             (gmail_message_id,),
         ).fetchone()
+        if event is not None:
+            return {**event, "claimed": True}
+
+        existing = conn.execute(
+            "select id, attempts, status from events where gmail_message_id = %s",
+            (gmail_message_id,),
+        ).fetchone()
+        if existing is None:
+            raise RuntimeError(f"Could not retrieve event for Gmail message {gmail_message_id}")
+        return {**existing, "claimed": False}
 
 
 def finish_event(event_id: int, status: str, result: dict) -> None:

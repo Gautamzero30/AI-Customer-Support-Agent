@@ -23,6 +23,37 @@ def connection_with(*cursors):
 
 
 class CricketDatabaseTests(unittest.TestCase):
+    def test_start_event_returns_claim_for_new_message(self) -> None:
+        connection = connection_with(
+            cursor_with(one={"id": 8, "attempts": 1, "status": "processing"})
+        )
+
+        with patch("app.db.connect", return_value=connection):
+            event = db.start_event("gmail-message-1")
+
+        self.assertEqual(
+            event,
+            {"id": 8, "attempts": 1, "status": "processing", "claimed": True},
+        )
+        query, parameters = connection.execute.call_args.args
+        self.assertIn("returning id, attempts, status", query)
+        self.assertEqual(parameters, ("gmail-message-1",))
+
+    def test_start_event_reports_existing_unclaimed_message_status(self) -> None:
+        connection = connection_with(
+            cursor_with(one=None),
+            cursor_with(one={"id": 8, "attempts": 2, "status": "processing"}),
+        )
+
+        with patch("app.db.connect", return_value=connection):
+            event = db.start_event("gmail-message-1")
+
+        self.assertEqual(
+            event,
+            {"id": 8, "attempts": 2, "status": "processing", "claimed": False},
+        )
+        self.assertIn("where gmail_message_id = %s", connection.execute.call_args.args[0])
+
     def test_product_lookup_filters_inactive_products(self) -> None:
         product = {"id": 7, "sku": "BAT-7"}
         connection = connection_with(cursor_with(one=product))
